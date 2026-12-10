@@ -1,0 +1,169 @@
+<!-- <!-- Vamos entender o código
+Não quero que você apenas copie. Quero que entenda o que estamos construindo.
+Código	Para que serve?
+<!DOCTYPE html>	Informa ao navegador que usamos HTML5.
+<html lang="pt-BR">	Inicia o documento e informa que o idioma é português brasileiro.
+<head>	Guarda configurações e informações da página.
+<meta charset="UTF-8">	Permite exibir acentos e caracteres especiais.
+<meta name="viewport"...>	Ajuda o site a se adaptar a diferentes telas.
+<title>	Define o nome exibido na aba do navegador.
+<body>	É onde ficará o conteúdo visível do site.
+
+Uma ideia importante: HTML funciona com elementos. Normalmente, eles possuem uma abertura, como <body>, e um fechamento, como </body>. -->
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PalmirinhIA</title>
+    
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <main id="app">
+
+        <!-- Faixa lateral esquerda -->
+        <aside class="left-rail">
+            <div class="rail-logo">
+                PI
+            </div>
+        </aside>
+
+        <!-- Painel de navegação -->
+        <aside class="sidebar">
+
+            <div class="sidebar-header">
+                <h2>PalmirinhIA</h2>
+            </div>
+
+            <nav class="sidebar-menu">
+                <button type="button">Novo chat</button>
+                <button type="button">Histórico</button>
+            </nav>
+            <div class="sidebar-footer">
+
+            <button type="button" id="login-button">
+                Entrar
+            </button>
+
+            </div>
+        </aside>
+
+        <!-- Área principal -->
+        
+<section class="main-content">
+
+    <div class="welcome-container">
+
+        <h1>Olá, eu sou a PalmirinhIA!</h1>
+
+        <p>
+            Vamos fazer as receitas incríveis da nossa
+            saudosa Palmirinha, amiguinhos!
+        </p>
+
+        <div class="welcome-input">
+
+            <label for="ingredient-input">
+            Como posso ajudar você hoje?
+            </label>
+
+            <textarea
+            id="ingredient-input"
+            placeholder="Quero fazer um bolo de cenoura..."
+            rows="3"></textarea>
+
+            <div class="input-options">
+
+                <button type="button">Minha geladeira</button>
+
+                <button type="button">Minha despensa</button>
+
+                <button type="button">Meu orçamento</button>
+
+                <button type="button">Minha restrição</button>
+
+            </div>
+            
+            <div class="input-actions">
+
+                <button type="button" id="attach-file">
+                    Anexar
+                </button>
+
+                <button type="button" id="search-recipes">
+                    Pesquisar
+                </button>
+
+            </div>
+
+
+            <button type="button" id="start-chat">
+                Enviar
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Tela de conversa -->
+<section class="chat-screen" id="chat-screen">
+
+    <div class="chat-header">
+        <h2>PalmirinhIA</h2>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+
+    </div>
+
+    <div class="chat-input-area">
+
+        <textarea
+            id="chat-input"
+            placeholder="Digite sua mensagem..."
+            rows="2">
+        </textarea>
+
+        <button type="button" id="send-message">
+            Enviar
+        </button>
+
+    </div>
+
+</section>
+
+    </main>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>
+
+<!-- Agora temos três áreas:
+- left-rail: faixa lateral lilás.
+- sidebar: menu de navegação.
+- main-content: conteúdo principal. -->
+
+
+
+<!-- O que estamos aprendendo?
+- div: agrupa elementos relacionados.
+- h1: representa o título principal.
+- p: apresenta um parágrafo.
+- label: identifica o campo de entrada.
+- textarea: permite que o usuário escreva várias linhas.
+- button: cria um botão.
+- id: identifica um elemento para podermos encontrá-lo com CSS e JavaScript. -->

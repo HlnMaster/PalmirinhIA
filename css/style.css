@@ -1,0 +1,439 @@
+
+:root {
+
+    
+    --bg-main: #FFFFFF;
+    --bg-rail-left: #F1DDF1;
+    --bg-sidebar-drawer: #FAF9EE;
+    --bg-input-box: #F3E0F3;
+    --bg-pill-cream: #FAF9EE;
+    --bg-btn-active: #E8E7DC;
+    --bg-btn-login: #F3E0F3;
+
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont,
+                   'Segoe UI', Roboto, sans-serif;
+
+    --text-primary: #111111;
+    --text-secondary: #555555;
+    --text-muted: #8E8E8E;
+
+    --border-subtle: #E5E4D7;
+
+    --radius-card: 28px;
+    --radius-pill: 999px;
+    --radius-bubble: 20px;
+    --radius-image: 16px;
+
+    --rail-width: 48px;
+    --drawer-width: 240px;
+    
+
+}
+/* Configurações gerais da página */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+}
+
+
+
+/* Estrutura principal */
+
+#app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Faixa lateral esquerda */
+
+.left-rail {
+    width: var(--rail-width);
+    background-color: var(--bg-rail-left);
+    flex-shrink: 0;
+}
+
+/* Painel de navegação */
+
+.sidebar {
+    width: var(--drawer-width);
+    background-color: var(--bg-sidebar-drawer);
+    padding: 24px 16px;
+    flex-shrink: 0;
+}
+
+/* Cabeçalho lateral */
+
+.sidebar-header {
+    margin-bottom: 32px;
+}
+
+.sidebar-header h2 {
+    font-size: 20px;
+    color: var(--text-primary);
+}
+
+/* Menu lateral */
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sidebar-menu button {
+    padding: 12px 16px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    text-align: left;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* Área principal */
+
+.main-content {
+    flex: 1;
+    padding: 48px;
+    background-color: var(--bg-main);
+}
+
+
+/* Área de boas-vindas */
+
+.welcome-container {
+    max-width: 720px;
+    margin: 100px auto;
+    text-align: center;
+}
+
+.welcome-container h1 {
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.welcome-container p {
+    font-size: 16px;
+    color: var(--text-secondary);
+    margin-bottom: 40px;
+}
+
+/* Campo de ingredientes */
+
+.welcome-input {
+    background-color: var(--bg-input-box);
+    border-radius: var(--radius-card);
+    padding: 24px;
+    text-align: left;
+}
+
+.welcome-input label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.welcome-input textarea {
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: vertical;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.welcome-input button {
+    margin-top: 16px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-btn-active);
+    cursor: pointer;
+}
+
+
+/* Atalhos personalizados */
+
+.input-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.input-options button {
+    padding: 10px 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-pill-cream);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+
+/* Ações do campo de mensagem */
+
+.input-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.input-actions button {
+    padding: 10px 18px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-pill-cream);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+
+/* Ações do campo de mensagem */
+
+.input-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.input-actions button {
+    padding: 10px 18px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-pill-cream);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Rodapé da navegação */
+
+.sidebar-footer {
+    margin-top: 40px;
+}
+
+.sidebar-footer button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-btn-login);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+/* Tela de conversa */
+
+.chat-screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    padding: 32px;
+}
+
+/* Cabeçalho do chat */
+
+.chat-header {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.chat-header h2 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* Área das mensagens */
+
+/* Área onde as mensagens aparecem */
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 24px 0;
+    overflow-y: auto;
+    width: 100%;
+}
+
+/* Balão da mensagem do usuário */
+.user-message {
+    align-self: flex-end;
+    max-width: 75%;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    border-radius: var(--radius-bubble);
+    background-color: var(--bg-input-box);
+    color: var(--text-primary);
+    text-align: left;
+}
+/* Área de digitação */
+
+.chat-input-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px;
+    background-color: var(--bg-input-box);
+    border-radius: var(--radius-card);
+}
+
+.chat-input-area textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.chat-input-area button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-btn-active);
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* Balões de mensagens */
+
+.message {
+    max-width: 75%;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    border-radius: var(--radius-bubble);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Mensagem do usuário */
+
+.user-message {
+    margin-left: auto;
+    margin-right: 0;
+    text-align: left;
+    background-color: var(--bg-input-box);
+    color: var(--text-primary);
+}
+
+/* Mensagem da PalmirinhIA */
+
+.bot-message {
+    margin-right: auto;
+    background-color: var(--bg-sidebar-drawer);
+    color: var(--text-primary);
+}
+
+/* Responsividade para tablets */
+@media (max-width: 900px) {
+
+    .sidebar {
+        width: 200px;
+    }
+
+    .main-content {
+        padding: 32px 24px;
+    }
+
+    .welcome-container {
+        margin: 70px auto;
+    }
+
+    .welcome-container h1 {
+        font-size: 28px;
+    }
+
+}
+
+/* Responsividade para celulares */
+@media (max-width: 600px) {
+
+    .left-rail {
+        display: none;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .main-content {
+        width: 100%;
+        padding: 24px 16px;
+    }
+
+    .welcome-container {
+        margin: 40px auto;
+    }
+
+    .welcome-container h1 {
+        font-size: 24px;
+    }
+
+    .welcome-container p {
+        font-size: 14px;
+    }
+
+    .welcome-input {
+        padding: 18px;
+    }
+
+    .input-options {
+        gap: 8px;
+    }
+
+    .input-options button {
+        font-size: 12px;
+        padding: 9px 12px;
+    }
+
+    .input-actions {
+        flex-wrap: wrap;
+    }
+
+    .chat-screen {
+        padding: 20px 14px;
+        width: 100%;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    .chat-input-area {
+        padding: 12px;
+    }
+
+}
+
+/* Estamos ensinando o navegador a posicionar cada área:
+- display: flex: coloca as três áreas lado a lado.
+- width: determina a largura das laterais.
+- background-color: aplica as cores do projeto.
+- flex: 1: faz o conteúdo principal ocupar o espaço restante. */
