@@ -1,22 +1,41 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Elementos da tela inicial
+    // =====================================
+    // 1. ELEMENTOS DA TELA INICIAL
+    // =====================================
+
     const welcomeScreen = document.querySelector(".main-content");
     const chatScreen = document.getElementById("chat-screen");
+
     const startChatButton = document.getElementById("start-chat");
+    const newChatButton = document.getElementById("new-chat");
 
-    // Campo de mensagem da tela inicial
+
+    // =====================================
+    // 2. CAMPOS DE MENSAGEM
+    // =====================================
+
     const ingredientInput = document.getElementById("ingredient-input");
-
-    // Campo e botão da tela de conversa
     const chatInput = document.getElementById("chat-input");
+
     const sendMessageButton = document.getElementById("send-message");
 
-    // Área das mensagens
+    // Botões de sugestões
+    const suggestionButtons = document.querySelectorAll(".suggestion-button");
+
+
+    // =====================================
+    // 3. ÁREA DAS MENSAGENS
+    // =====================================
+
     const chatMessages = document.getElementById("chat-messages");
 
-    // Sugestões para o usuário
+
+    // =====================================
+    // 4. SUGESTÕES DA TELA INICIAL
+    // =====================================
+
     const suggestions = [
         "Quero fazer um bolo de cenoura...",
         "Como faço arroz soltinho?",
@@ -27,8 +46,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let suggestionIndex = 0;
 
+
     // Alternar sugestões
     function changeSuggestion() {
+
         ingredientInput.placeholder = suggestions[suggestionIndex];
 
         suggestionIndex++;
@@ -36,16 +57,22 @@ document.addEventListener("DOMContentLoaded", function () {
         if (suggestionIndex >= suggestions.length) {
             suggestionIndex = 0;
         }
+
     }
 
-    // Exibir a primeira sugestão imediatamente
+    // Exibir primeira sugestão
     changeSuggestion();
 
     // Trocar sugestões a cada 3 segundos
     setInterval(changeSuggestion, 3000);
 
-    // Função para adicionar uma mensagem do usuário
+
+    // =====================================
+    // 5. ADICIONAR MENSAGEM DO USUÁRIO
+    // =====================================
+
     function addUserMessage(message) {
+
         const userMessage = document.createElement("div");
 
         userMessage.classList.add("message", "user-message");
@@ -53,10 +80,16 @@ document.addEventListener("DOMContentLoaded", function () {
         userMessage.textContent = message;
 
         chatMessages.appendChild(userMessage);
+
     }
 
-    // Função responsável por enviar a primeira mensagem
+
+    // =====================================
+    // 6. ENVIAR PRIMEIRA MENSAGEM
+    // =====================================
+
     function sendMessage() {
+
         const message = ingredientInput.value.trim();
 
         if (message === "") {
@@ -64,76 +97,168 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // Esconde a tela inicial
+        // Esconder tela inicial
         welcomeScreen.style.display = "none";
 
-        // Mostra a tela de conversa
+        // Mostrar tela de conversa
         chatScreen.style.display = "flex";
-        chatInput.focus();
 
-        // Exibe a mensagem do usuário
+        // Exibir mensagem do usuário
         addUserMessage(message);
 
-        // Limpa o campo inicial
+        // Limpar campo inicial
         ingredientInput.value = "";
 
-        // Executa a resposta da PalmirinhIA
+        // Executar resposta da PalmirinhIA
         botResponse();
+
+        // Posicionar cursor no campo do chat
+        chatInput.focus();
+
     }
 
-    // Função responsável por enviar mensagens dentro do chat
+
+    // =====================================
+    // 7. ENVIAR MENSAGENS NO CHAT
+    // =====================================
+
     function sendChatMessage() {
+
         const message = chatInput.value.trim();
 
         if (message === "") {
             return;
         }
 
-        // Exibe a mensagem do usuário
+        // Exibir mensagem do usuário
         addUserMessage(message);
 
-        // Limpa o campo de conversa
+        // Limpar campo de conversa
         chatInput.value = "";
 
-        // Executa a resposta da PalmirinhIA
+        // Executar resposta da PalmirinhIA
         botResponse();
+
     }
 
-    // Função responsável por simular a resposta da PalmirinhIA
+
+    // =====================================
+    // 8. RESPOSTAS SIMULADAS DA PALMIRINHIA
+    // =====================================
+
     function botResponse() {
+
         const botMessage = document.createElement("div");
 
         botMessage.classList.add("message", "bot-message");
 
-        botMessage.textContent =
-            "Que delícia! Vou ajudar você com isso, amiguinho!";
+        const responses = [
+            "Que delícia! Vamos preparar algo especial, amiguinho!",
+            "Hummm! Já estou pensando em uma receita maravilhosa!",
+            "Pode deixar! A PalmirinhIA vai ajudar você nessa missão!",
+            "Oba! Vamos colocar a mão na massa!",
+            "Tenho uma ideia deliciosa para você!"
+        ];
 
+        // Escolher uma resposta aleatória
+        const randomIndex = Math.floor(Math.random() * responses.length);
+
+        botMessage.textContent = responses[randomIndex];
+
+        // Adicionar resposta na conversa
         chatMessages.appendChild(botMessage);
 
-        // Mantém a conversa posicionada na mensagem mais recente
+        // Rolar até a mensagem mais recente
         chatMessages.scrollTop = chatMessages.scrollHeight;
+
     }
 
-    // Envia a primeira mensagem ao clicar no botão
+
+    // =====================================
+    // 9. INICIAR UMA NOVA CONVERSA
+    // =====================================
+
+    function startNewChat() {
+
+        // Apagar mensagens anteriores
+        chatMessages.innerHTML = "";
+
+        // Limpar campos de texto
+        ingredientInput.value = "";
+        chatInput.value = "";
+
+        // Esconder tela de conversa
+        chatScreen.style.display = "none";
+
+        // Mostrar tela inicial
+        welcomeScreen.style.display = "block";
+
+    }
+
+
+    // =====================================
+    // 10. EVENTOS DOS BOTÕES
+    // =====================================
+
+    // Botão enviar da tela inicial
     startChatButton.addEventListener("click", sendMessage);
 
-    // Envia a primeira mensagem ao pressionar Enter
-    ingredientInput.addEventListener("keydown", function(event) {
-        if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            sendMessage();
-        }
-    });
+    // Botão Novo chat
+    newChatButton.addEventListener("click", startNewChat);
 
-    // Envia mensagens no chat ao clicar no botão
+    // Botão enviar dentro da conversa
     sendMessageButton.addEventListener("click", sendChatMessage);
 
-    // Envia mensagens no chat ao pressionar Enter
-    chatInput.addEventListener("keydown", function(event) {
+
+    // Botões de sugestões
+    suggestionButtons.forEach(function(button) {
+
+        button.addEventListener("click", function() {
+
+            const suggestion = button.textContent.trim();
+
+            ingredientInput.value = suggestion + ": ";
+
+            ingredientInput.focus();
+
+        });
+
+    });
+
+
+    // =====================================
+    // 11. EVENTOS DO TECLADO
+    // TELA INICIAL
+    // =====================================
+
+    ingredientInput.addEventListener("keydown", function(event) {
+
         if (event.key === "Enter" && !event.shiftKey) {
+
             event.preventDefault();
-            sendChatMessage();
+
+            sendMessage();
+
         }
+
+    });
+
+
+    // =====================================
+    // 12. EVENTOS DO TECLADO
+    // TELA DE CONVERSA
+    // =====================================
+
+    chatInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter" && !event.shiftKey) {
+
+            event.preventDefault();
+
+            sendChatMessage();
+
+        }
+
     });
 
 });

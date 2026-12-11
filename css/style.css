@@ -305,12 +305,17 @@ body {
 
 .chat-input-area textarea {
     flex: 1;
+    min-width: 0;
+    min-height: 40px;
     border: none;
     outline: none;
-    resize: none;
+    resize: vertical;
+    overflow-y: auto;
     background: transparent;
     font-family: inherit;
     font-size: 15px;
+    line-height: 1.5;
+    white-space: pre-wrap;
 }
 
 .chat-input-area button {
@@ -331,6 +336,7 @@ body {
     border-radius: var(--radius-bubble);
     font-size: 15px;
     line-height: 1.5;
+    white-space: pre-wrap;
 }
 
 /* Mensagem do usuário */
