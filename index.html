@@ -1,19 +1,3 @@
-<!-- <!-- Vamos entender o código
-Não quero que você apenas copie. Quero que entenda o que estamos construindo.
-Código	Para que serve?
-<!DOCTYPE html>	Informa ao navegador que usamos HTML5.
-<html lang="pt-BR">	Inicia o documento e informa que o idioma é português brasileiro.
-<head>	Guarda configurações e informações da página.
-<meta charset="UTF-8">	Permite exibir acentos e caracteres especiais.
-<meta name="viewport"...>	Ajuda o site a se adaptar a diferentes telas.
-<title>	Define o nome exibido na aba do navegador.
-<body>	É onde ficará o conteúdo visível do site.
-
-Uma ideia importante: HTML funciona com elementos. Normalmente, eles possuem uma abertura, como <body>, e um fechamento, como </body>. -->
-
-
-
-
 
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -23,7 +7,6 @@ Uma ideia importante: HTML funciona com elementos. Normalmente, eles possuem uma
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>PalmirinhIA</title>
-    
 
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -32,144 +15,326 @@ Uma ideia importante: HTML funciona com elementos. Normalmente, eles possuem uma
 
     <main id="app">
 
-        <!-- Faixa lateral esquerda -->
+        <!-- =====================================
+             FAIXA LATERAL ESQUERDA
+        ====================================== -->
+
         <aside class="left-rail">
+
+            <!-- Logo -->
             <div class="rail-logo">
-                PI
+                <img
+                    src="assets/logo-palmirinhia.svg"
+                    alt="Logo da PalmirinhIA"
+                >
             </div>
+
+            <!-- Ícones da barra lateral -->
+            <div class="rail-icons">
+
+                <!-- Início -->
+                <button
+                    type="button"
+                    class="rail-icon active"
+                    title="Início"
+                    aria-label="Início"
+                >
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M3 10.5L12 3l9 7.5"/>
+                        <path d="M5.5 9.5V21h13V9.5"/>
+                        <path d="M9 21v-7h6v7"/>
+
+                    </svg>
+                </button>
+
+                <!-- Histórico -->
+                <button
+                    type="button"
+                    class="rail-icon"
+                    title="Histórico"
+                    aria-label="Histórico"
+                >
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+
+                    </svg>
+                </button>
+
+                <!-- Favoritos -->
+                <button
+                    type="button"
+                    class="rail-icon"
+                    title="Favoritos"
+                    aria-label="Favoritos"
+                >
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M20.8 8.7c0 5.1-8.8 10.3-8.8 10.3S3.2 13.8 3.2 8.7
+                                 A4.7 4.7 0 0 1 12 6.3a4.7 4.7 0 0 1 8.8 2.4Z"/>
+
+                    </svg>
+                </button>
+
+                <!-- Receitas -->
+                <button
+                    type="button"
+                    class="rail-icon"
+                    title="Receitas"
+                    aria-label="Receitas"
+                >
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21Z"/>
+                        <path d="M4 5.5V21"/>
+                        <path d="M8 7h8M8 11h8"/>
+
+                    </svg>
+                </button>
+
+            </div>
+
         </aside>
 
-        <!-- Painel de navegação -->
+
+        <!-- =====================================
+             PAINEL DE NAVEGAÇÃO
+        ====================================== -->
+
         <aside class="sidebar">
 
             <div class="sidebar-header">
+
                 <h2>PalmirinhIA</h2>
+
             </div>
 
             <nav class="sidebar-menu">
-                <button type="button" id="new-chat">Novo chat</button>
-                <button type="button">Histórico</button>
+
+                <button type="button" id="new-chat">
+                    Novo chat
+                </button>
+
+                <button
+                    type="button"
+                    id="history-button"
+                    aria-expanded="false"
+                    aria-controls="history-panel"
+                >
+                    Histórico
+                </button>
+
             </nav>
+
+
+            <!-- Painel do histórico -->
+            <div class="history-panel" id="history-panel" hidden>
+
+                <div class="history-header">
+
+                    <h3>Suas conversas</h3>
+
+                    <span class="history-label">RECENTES</span>
+
+                </div>
+
+                <div id="history-list">
+
+                    <div class="history-empty">
+
+                        <span class="history-empty-icon">☕</span>
+
+                        <p>Nenhuma conversa por aqui ainda.</p>
+
+                        <small>
+                            Suas receitas e conversas aparecerão aqui.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Rodapé do menu -->
             <div class="sidebar-footer">
 
-            <button type="button" id="login-button">
-                Entrar
-            </button>
+                <button type="button" id="login-button">
+                    Entrar
+                </button>
 
             </div>
+
         </aside>
 
-        <!-- Área principal -->
-        
-<section class="main-content">
 
-    <div class="welcome-container">
+        <!-- =====================================
+             ÁREA PRINCIPAL / TELA INICIAL
+        ====================================== -->
 
-        <h1>Olá, eu sou a PalmirinhIA!</h1>
+        <section class="main-content">
 
-        <p>
-            Vamos fazer as receitas incríveis da nossa
-            saudosa Palmirinha, amiguinhos!
-        </p>
+            <div class="welcome-container">
 
-        <div class="welcome-input">
+                <h1>Olá, eu sou a PalmirinhIA!</h1>
 
-            <label for="ingredient-input">
-            Como posso ajudar você hoje?
-            </label>
+                <p>
+                    Vamos fazer as receitas incríveis da nossa
+                    saudosa Palmirinha, amiguinhos!
+                </p>
 
-            <textarea
-            id="ingredient-input"
-            placeholder="Quero fazer um bolo de cenoura..."
-            rows="3"></textarea>
 
-            <div class="input-options">
-            <button type="button" class="suggestion-button">
-                Minha geladeira
-            </button>
+                <div class="welcome-input">
 
-            <button type="button" class="suggestion-button">
-                Minha despensa
-            </button>
+                    <label for="ingredient-input">
+                        Como posso ajudar você hoje?
+                    </label>
 
-            <button type="button" class="suggestion-button">
-                Meu orçamento
-            </button>
+                    <textarea
+                        id="ingredient-input"
+                        placeholder="Quero fazer um bolo de cenoura..."
+                        rows="3"
+                    ></textarea>
 
-            <button type="button" class="suggestion-button">
-                Minha restrição
-            </button>
-</div>
-            
-            <div class="input-actions">
 
-                <button type="button" id="attach-file">
-                    Anexar
-                </button>
+                    <!-- Sugestões de funcionalidades -->
+                    <div class="input-options">
 
-                <button type="button" id="search-recipes">
-                    Pesquisar
-                </button>
+                        <button
+                            type="button"
+                            class="suggestion-button"
+                        >
+                            Minha geladeira
+                        </button>
+
+                        <button
+                            type="button"
+                            class="suggestion-button"
+                        >
+                            Minha despensa
+                        </button>
+
+                        <button
+                            type="button"
+                            class="suggestion-button"
+                        >
+                            Meu orçamento
+                        </button>
+
+                        <button
+                            type="button"
+                            class="suggestion-button"
+                        >
+                            Minha restrição
+                        </button>
+
+                    </div>
+
+
+                    <!-- Ações do campo de mensagem -->
+                    <div class="input-actions">
+
+                        <button type="button" id="attach-file">
+                            Anexar
+                        </button>
+
+                        <button type="button" id="search-recipes">
+                            Pesquisar
+                        </button>
+
+                    </div>
+
+
+                    <button type="button" id="start-chat">
+                        Enviar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             TELA DE CONVERSA
+        ====================================== -->
+
+        <section class="chat-screen" id="chat-screen">
+
+            <div class="chat-header">
+                <button
+                    type="button"
+                    id="menu-toggle"
+                    class="menu-toggle"
+                    aria-label="Abrir menu"
+                    aria-expanded="false"
+                    >
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+</button>
+                <h2>PalmirinhIA</h2>
 
             </div>
 
 
-            <button type="button" id="start-chat">
-                Enviar
-            </button>
+            <!-- Mensagens da conversa -->
+            <div
+                class="chat-messages"
+                id="chat-messages"
+            >
 
-        </div>
+            </div>
 
-    </div>
 
-</section>
+            <!-- Campo de envio de mensagens -->
+            <div class="chat-input-area">
 
-<!-- Tela de conversa -->
-<section class="chat-screen" id="chat-screen">
+                <textarea
+                    id="chat-input"
+                    placeholder="Digite sua mensagem..."
+                    rows="2"
+                ></textarea>
 
-    <div class="chat-header">
-        <h2>PalmirinhIA</h2>
-    </div>
+                <button type="button" id="send-message">
+                    Enviar
+                </button>
 
-    <div class="chat-messages" id="chat-messages">
+            </div>
 
-    </div>
-
-    <div class="chat-input-area">
-
-        <textarea
-            id="chat-input"
-            placeholder="Digite sua mensagem..."
-            rows="2">
-        </textarea>
-
-        <button type="button" id="send-message">
-            Enviar
-        </button>
-
-    </div>
-
-</section>
+        </section>
 
     </main>
+
+
+    <!-- =====================================
+         JAVASCRIPT DO PROJETO
+    ====================================== -->
 
     <script src="js/script.js"></script>
 
 </body>
+
 </html>
-
-<!-- Agora temos três áreas:
-- left-rail: faixa lateral lilás.
-- sidebar: menu de navegação.
-- main-content: conteúdo principal. -->
-
-
-
-<!-- O que estamos aprendendo?
-- div: agrupa elementos relacionados.
-- h1: representa o título principal.
-- p: apresenta um parágrafo.
-- label: identifica o campo de entrada.
-- textarea: permite que o usuário escreva várias linhas.
-- button: cria um botão.
-- id: identifica um elemento para podermos encontrá-lo com CSS e JavaScript. -->
