@@ -1,7 +1,10 @@
 
+/* =====================================
+   1. IDENTIDADE VISUAL
+===================================== */
+
 :root {
 
-    
     --bg-main: #FFFFFF;
     --bg-rail-left: #F1DDF1;
     --bg-sidebar-drawer: #FAF9EE;
@@ -10,8 +13,9 @@
     --bg-btn-active: #E8E7DC;
     --bg-btn-login: #F3E0F3;
 
-    --font-family: 'Inter', -apple-system, BlinkMacSystemFont,
-                   'Segoe UI', Roboto, sans-serif;
+    --font-family: 'Inter', -apple-system,
+                   BlinkMacSystemFont, 'Segoe UI',
+                   Roboto, sans-serif;
 
     --text-primary: #111111;
     --text-secondary: #555555;
@@ -26,10 +30,13 @@
 
     --rail-width: 48px;
     --drawer-width: 240px;
-    
 
 }
-/* Configurações gerais da página */
+
+
+/* =====================================
+   2. CONFIGURAÇÕES GERAIS
+===================================== */
 
 * {
     margin: 0;
@@ -37,411 +44,201 @@
     box-sizing: border-box;
 }
 
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
 body {
     font-family: var(--font-family);
-    background-color: var(--bg-main);
+    background: var(--bg-main);
     color: var(--text-primary);
-    min-height: 100vh;
+}
+
+button,
+textarea,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    color: var(--text-primary);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #B68AB6;
+    outline-offset: 3px;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 
-
-/* Estrutura principal */
+/* =====================================
+   3. ESTRUTURA PRINCIPAL
+===================================== */
 
 #app {
     display: flex;
-    min-height: 100vh;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--bg-main);
 }
 
-/* Faixa lateral esquerda */
+
+/* =====================================
+   4. FAIXA LATERAL
+===================================== */
 
 .left-rail {
-    width: var(--rail-width);
-    background-color: var(--bg-rail-left);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     flex-shrink: 0;
+    width: var(--rail-width);
+    height: 100%;
+    padding-top: 12px;
+    background: var(--bg-rail-left);
 }
 
-/* Painel de navegação */
+.rail-logo {
+    width: 48px;
+    height: 48px;
+    padding: 5px;
+}
+
+.rail-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.rail-icons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 22px;
+}
+
+.rail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 9px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-secondary);
+    transition: background 0.2s;
+}
+
+.rail-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.rail-icon:hover {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.rail-icon.active {
+    background: var(--bg-btn-active);
+    color: var(--text-primary);
+}
+
+
+/* =====================================
+   5. MENU LATERAL
+===================================== */
 
 .sidebar {
-    width: var(--drawer-width);
-    background-color: var(--bg-sidebar-drawer);
-    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
     flex-shrink: 0;
+    width: var(--drawer-width);
+    height: 100%;
+    min-height: 0;
+    padding: 24px 16px;
+    background: var(--bg-sidebar-drawer);
+    border-right: 1px solid var(--border-subtle);
+    overflow-y: auto;
 }
 
-/* Cabeçalho lateral */
-
 .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin-bottom: 32px;
 }
 
 .sidebar-header h2 {
     font-size: 20px;
-    color: var(--text-primary);
+    font-weight: 600;
 }
-
-/* Menu lateral */
 
 .sidebar-menu {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .sidebar-menu button {
-    padding: 12px 16px;
-    border: none;
-    border-radius: var(--radius-pill);
-    background-color: transparent;
-    text-align: left;
-    font-family: inherit;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-/* Área principal */
-
-.main-content {
-    flex: 1;
-    padding: 48px;
-    background-color: var(--bg-main);
-}
-
-
-/* Área de boas-vindas */
-
-.welcome-container {
-    max-width: 720px;
-    margin: 100px auto;
-    text-align: center;
-}
-
-.welcome-container h1 {
-    font-size: 32px;
-    font-weight: 600;
-    margin-bottom: 16px;
-}
-
-.welcome-container p {
-    font-size: 16px;
-    color: var(--text-secondary);
-    margin-bottom: 40px;
-}
-
-/* Campo de ingredientes */
-
-.welcome-input {
-    background-color: var(--bg-input-box);
-    border-radius: var(--radius-card);
-    padding: 24px;
-    text-align: left;
-}
-
-.welcome-input label {
-    display: block;
-    font-size: 14px;
-    margin-bottom: 12px;
-}
-
-.welcome-input textarea {
     width: 100%;
-    border: none;
-    outline: none;
-    resize: vertical;
-    background-color: transparent;
-    font-family: inherit;
-    font-size: 15px;
-}
-
-.welcome-input button {
-    margin-top: 16px;
-    padding: 12px 24px;
+    min-height: 42px;
+    padding: 10px 14px;
     border: none;
     border-radius: var(--radius-pill);
-    background-color: var(--bg-btn-active);
-    cursor: pointer;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 14px;
+    text-align: left;
 }
 
-
-/* Atalhos personalizados */
-
-.input-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
+.sidebar-menu button:hover {
+    background: var(--bg-btn-active);
 }
-
-.input-options button {
-    padding: 10px 16px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-pill-cream);
-    color: var(--text-primary);
-    font-family: inherit;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-
-/* Ações do campo de mensagem */
-
-.input-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.input-actions button {
-    padding: 10px 18px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-pill-cream);
-    color: var(--text-primary);
-    font-family: inherit;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-
-/* Ações do campo de mensagem */
-
-.input-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.input-actions button {
-    padding: 10px 18px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-pill-cream);
-    color: var(--text-primary);
-    font-family: inherit;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-/* Rodapé da navegação */
 
 .sidebar-footer {
-    margin-top: 40px;
+    margin-top: auto;
+    padding-top: 24px;
 }
 
 .sidebar-footer button {
     width: 100%;
-    padding: 12px;
+    min-height: 42px;
     border: none;
     border-radius: var(--radius-pill);
-    background-color: var(--bg-btn-login);
-    color: var(--text-primary);
-    font-family: inherit;
+    background: var(--bg-btn-login);
     font-size: 14px;
-    cursor: pointer;
 }
-/* Tela de conversa */
 
-.chat-screen {
+.close-sidebar,
+.sidebar-overlay,
+.menu-toggle,
+.mobile-header {
     display: none;
-    flex: 1;
-    flex-direction: column;
-    min-height: 100vh;
-    background-color: var(--bg-main);
-    padding: 32px;
 }
-
-/* Cabeçalho do chat */
-
-.chat-header {
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.chat-header h2 {
-    font-size: 20px;
-    font-weight: 600;
-}
-
-/* Área das mensagens */
-
-/* Área onde as mensagens aparecem */
-.chat-messages {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    padding: 24px 0;
-    overflow-y: auto;
-    width: 100%;
-}
-
-/* Balão da mensagem do usuário */
-.user-message {
-    align-self: flex-end;
-    max-width: 75%;
-    padding: 14px 18px;
-    margin-bottom: 16px;
-    border-radius: var(--radius-bubble);
-    background-color: var(--bg-input-box);
-    color: var(--text-primary);
-    text-align: left;
-}
-/* Área de digitação */
-
-.chat-input-area {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    max-width: 800px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 16px;
-    background-color: var(--bg-input-box);
-    border-radius: var(--radius-card);
-}
-
-.chat-input-area textarea {
-    flex: 1;
-    min-width: 0;
-    min-height: 40px;
-    border: none;
-    outline: none;
-    resize: vertical;
-    overflow-y: auto;
-    background: transparent;
-    font-family: inherit;
-    font-size: 15px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-}
-
-.chat-input-area button {
-    padding: 12px 20px;
-    border: none;
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-btn-active);
-    font-family: inherit;
-    cursor: pointer;
-}
-
-/* Balões de mensagens */
-
-.message {
-    max-width: 75%;
-    padding: 14px 18px;
-    margin-bottom: 16px;
-    border-radius: var(--radius-bubble);
-    font-size: 15px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-}
-
-/* Mensagem do usuário */
-
-.user-message {
-    margin-left: auto;
-    margin-right: 0;
-    text-align: left;
-    background-color: var(--bg-input-box);
-    color: var(--text-primary);
-}
-
-/* Mensagem da PalmirinhIA */
-
-.bot-message {
-    margin-right: auto;
-    background-color: var(--bg-sidebar-drawer);
-    color: var(--text-primary);
-}
-
-/* Responsividade para tablets */
-@media (max-width: 900px) {
-
-    .sidebar {
-        width: 200px;
-    }
-
-    .main-content {
-        padding: 32px 24px;
-    }
-
-    .welcome-container {
-        margin: 70px auto;
-    }
-
-    .welcome-container h1 {
-        font-size: 28px;
-    }
-
-}
-
-/* Responsividade para celulares */
-@media (max-width: 600px) {
-
-    .left-rail {
-        display: none;
-    }
-
-    .sidebar {
-        display: none;
-    }
-
-    .main-content {
-        width: 100%;
-        padding: 24px 16px;
-    }
-
-    .welcome-container {
-        margin: 40px auto;
-    }
-
-    .welcome-container h1 {
-        font-size: 24px;
-    }
-
-    .welcome-container p {
-        font-size: 14px;
-    }
-
-    .welcome-input {
-        padding: 18px;
-    }
-
-    .input-options {
-        gap: 8px;
-    }
-
-    .input-options button {
-        font-size: 12px;
-        padding: 9px 12px;
-    }
-
-    .input-actions {
-        flex-wrap: wrap;
-    }
-
-    .chat-screen {
-        padding: 20px 14px;
-        width: 100%;
-    }
-
-    .message {
-        max-width: 90%;
-    }
-
-    .chat-input-area {
-        padding: 12px;
-    }
-
-}
-
 
 
 /* =====================================
-   HISTÓRICO DA PALMIRINHIA
+   6. HISTÓRICO
 ===================================== */
 
 .history-panel {
@@ -454,149 +251,42 @@ body {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
     padding: 0 8px;
 }
 
 .history-header h3 {
     font-size: 14px;
     font-weight: 600;
-    color: var(--text-primary);
 }
 
 .history-label {
     font-size: 10px;
-    font-weight: 600;
     letter-spacing: 1px;
     color: var(--text-muted);
 }
 
-/* Lista */
-
 #history-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-}
-
-/* Conversas */
-
-.history-item {
-    display: block;
-    width: 100%;
-    padding: 12px 14px;
-
-    border: 1px solid transparent;
-    border-radius: 13px;
-
-    background: transparent;
-    color: var(--text-secondary);
-
-    font-family: var(--font-family);
-    font-size: 13px;
-    text-align: left;
-
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.history-item:hover {
-    background-color: #F3E0F3;
-    color: var(--text-primary);
-}
-
-.history-item.active {
-    background-color: #F3E0F3;
-    border-color: #E8D3E8;
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-/* Histórico vazio */
-
-.history-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 22px 10px;
-    text-align: center;
     gap: 8px;
 }
 
-.history-empty-icon {
-    font-size: 25px;
-    opacity: 0.7;
-}
-
-.history-empty p {
-    font-size: 12px;
-    color: var(--text-secondary);
-}
-
-.history-empty small {
-    font-size: 11px;
-    line-height: 1.5;
-    color: var(--text-muted);
-}
-
-
-/* =====================================
-   HISTÓRICO DE CONVERSAS
-===================================== */
-
-.history-panel {
-    margin-top: 24px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border-subtle);
-}
-
-.history-header {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 14px;
-    padding: 0 8px;
-}
-
-.history-header h3 {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.history-label {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: var(--text-muted);
-}
-
-#history-list {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
 .history-item {
     display: flex;
     align-items: center;
-    width: 100%;
     min-width: 0;
+    min-height: 58px;
     border: 1px solid transparent;
     border-radius: 14px;
-    transition: background-color 0.2s ease;
 }
 
-.history-item:hover {
-    background-color: var(--bg-input-box);
+.history-item:hover,
+.history-item.active {
+    background: var(--bg-input-box);
 }
 
 .history-item.active {
-    background-color: var(--bg-input-box);
     border-color: #E8D3E8;
 }
 
@@ -604,19 +294,18 @@ body {
     display: flex;
     flex: 1;
     min-width: 0;
-    padding: 11px 12px;
+    padding: 10px 12px;
     border: none;
     background: transparent;
     text-align: left;
-    cursor: pointer;
-    font-family: inherit;
 }
 
 .history-text {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
+    width: 100%;
 }
 
 .history-title {
@@ -625,7 +314,6 @@ body {
     white-space: nowrap;
     font-size: 13px;
     font-weight: 500;
-    color: var(--text-primary);
 }
 
 .history-date {
@@ -635,26 +323,18 @@ body {
 
 .history-delete {
     flex-shrink: 0;
-    width: 30px;
-    height: 30px;
-    margin-right: 7px;
+    width: 32px;
+    height: 32px;
+    margin-right: 5px;
     border: none;
     border-radius: 50%;
     background: transparent;
-    color: var(--text-muted);
-    font-size: 19px;
-    cursor: pointer;
-    opacity: 0;
-    transition: all 0.2s ease;
-}
-
-.history-item:hover .history-delete,
-.history-item:focus-within .history-delete {
-    opacity: 1;
+    color: var(--text-secondary);
+    font-size: 20px;
 }
 
 .history-delete:hover {
-    background-color: #E8D3E8;
+    background: #E8D3E8;
     color: #8B4545;
 }
 
@@ -669,7 +349,6 @@ body {
 
 .history-empty-icon {
     font-size: 25px;
-    opacity: 0.7;
 }
 
 .history-empty p {
@@ -683,444 +362,19 @@ body {
     color: var(--text-muted);
 }
 
-@media (max-width: 600px) {
-    .history-panel {
-        display: none;
-    }
-
-    .history-delete {
-        opacity: 1;
-    }
-}
-
-
-/* Correção do cabeçalho e dos itens do histórico */
-
-.history-header {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 16px;
-    padding: 0 8px;
-}
-
-.history-header h3 {
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.history-label {
-    font-size: 10px;
-    letter-spacing: 1px;
-    color: var(--text-muted);
-}
-
-#history-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.history-item {
-    display: flex;
-    align-items: center;
-    min-height: 58px;
-    width: 100%;
-}
-
-.history-open {
-    flex: 1;
-    min-width: 0;
-    padding: 10px 12px;
-}
-
-.history-text {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.history-title {
-    display: block;
-    font-size: 13px;
-    line-height: 1.4;
-}
-
-.history-date {
-    display: block;
-    font-size: 11px;
-    line-height: 1.4;
-}
-
-/* Logo da PalmirinhIA */
-
-.rail-logo {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 5px;
-}
-
-.rail-logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-}
-
 
 /* =====================================
-   25. ENQUADRAMENTO DO MOCKUP
-===================================== */
-
-/* Fundo externo da aplicação */
-body {
-    background-color: #EAEAEA;
-    min-height: 100vh;
-}
-
-/* Janela principal */
-#app {
-    width: min( calc(100% - 80px), 1440px);
-    height: 82vh;
-    min-height: 620px;
-    margin: 6vh auto;
-    display: flex;
-    overflow: hidden;
-    background-color: var(--bg-main);
-}
-
-/* Faixa lateral lilás */
-.left-rail {
-    width: var(--rail-width);
-    min-width: var(--rail-width);
-    background-color: var(--bg-rail-left);
-    padding: 8px 0;
-}
-
-/* Menu lateral creme */
-.sidebar {
-    width: var(--drawer-width);
-    min-width: var(--drawer-width);
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    padding: 16px;
-    background-color: var(--bg-sidebar-drawer);
-}
-
-/* Cabeçalho do menu */
-.sidebar-header {
-    margin-bottom: 20px;
-}
-
-/* Rodapé do menu */
-.sidebar-footer {
-    margin-top: auto;
-    padding-top: 20px;
-}
-
-/* Área principal */
-.main-content {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 64px;
-    overflow-y: auto;
-}
-
-/* Conteúdo de boas-vindas */
-.welcome-container {
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-}
-
-/* Tela de conversa */
-.chat-screen {
-    min-width: 0;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-}
-
-/* Responsividade */
-@media (max-width: 900px) {
-
-    #app {
-        width: calc(100% - 32px);
-        height: 90vh;
-        margin: 5vh auto;
-    }
-
-    .sidebar {
-        width: 200px;
-        min-width: 200px;
-    }
-
-    .main-content {
-        padding: 32px 24px;
-    }
-}
-
-@media (max-width: 600px) {
-
-    #app {
-        width: 100%;
-        height: 100vh;
-        min-height: 100vh;
-        margin: 0;
-    }
-
-    .main-content {
-        padding: 24px 16px;
-    }
-
-}
-
-
-
-/* =====================================
-   CORREÇÃO: APLICAÇÃO EM TELA CHEIA
-===================================== */
-
-html,
-body {
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    background-color: var(--bg-main);
-}
-
-#app {
-    width: 100%;
-    height: 100vh;
-    min-height: 100vh;
-    margin: 0;
-    display: flex;
-    overflow: hidden;
-    background-color: var(--bg-main);
-}
-
-.left-rail,
-.sidebar {
-    height: 100%;
-    flex-shrink: 0;
-}
-
-.main-content,
-.chat-screen {
-    height: 100%;
-    min-height: 0;
-}
-
-
-/* =====================================
-   FAIXA LATERAL E ÍCONES
-===================================== */
-
-.left-rail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex-shrink: 0;
-    width: var(--rail-width);
-    min-width: var(--rail-width);
-    height: 100%;
-    background-color: var(--bg-rail-left);
-    padding-top: 12px;
-}
-
-/* Logo */
-.rail-logo {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 5px;
-}
-
-.rail-logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-}
-
-/* Grupo de ícones */
-.rail-icons {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    margin-top: 22px;
-}
-
-/* Botões dos ícones */
-.rail-icon {
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 9px;
-    border: none;
-    border-radius: 12px;
-
-    background: transparent;
-    color: var(--text-secondary);
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-/* Desenho dos ícones */
-.rail-icon svg {
-    width: 21px;
-    height: 21px;
-    display: block;
-}
-
-/* Efeito ao passar o mouse */
-.rail-icon:hover {
-    background-color: rgba(255, 255, 255, 0.55);
-    color: var(--text-primary);
-}
-
-/* Ícone selecionado */
-.rail-icon.active {
-    background-color: var(--bg-btn-active);
-    color: var(--text-primary);
-}
-
-
-
-
-/* =====================================
-   PAINEL DE NAVEGAÇÃO
-===================================== */
-
-.sidebar {
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-
-    width: var(--drawer-width);
-    min-width: var(--drawer-width);
-    height: 100%;
-
-    padding: 24px 16px;
-
-    background-color: var(--bg-sidebar-drawer);
-    border-right: 1px solid var(--border-subtle);
-}
-
-/* Cabeçalho */
-.sidebar-header {
-    margin-bottom: 32px;
-}
-
-.sidebar-header h2 {
-    margin: 0;
-    font-family: var(--font-family);
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-/* Menu */
-.sidebar-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-/* Botões do menu */
-.sidebar-menu button {
-    width: 100%;
-    min-height: 42px;
-
-    padding: 10px 14px;
-
-    border: none;
-    border-radius: 999px;
-
-    background-color: transparent;
-
-    color: var(--text-secondary);
-    font-family: var(--font-family);
-    font-size: 14px;
-    text-align: left;
-
-    cursor: pointer;
-
-    transition: background-color 0.2s ease;
-}
-
-.sidebar-menu button:hover {
-    background-color: var(--bg-btn-active);
-}
-
-/* Rodapé */
-.sidebar-footer {
-    margin-top: auto;
-    padding-top: 20px;
-}
-
-.sidebar-footer button {
-    width: 100%;
-    min-height: 42px;
-
-    border: none;
-    border-radius: 999px;
-
-    background-color: var(--bg-btn-login);
-
-    color: var(--text-primary);
-    font-family: var(--font-family);
-    font-size: 14px;
-    font-weight: 500;
-
-    cursor: pointer;
-}
-
-.sidebar-footer button:hover {
-    opacity: 0.85;
-}
-
-
-/* =====================================
-   TELA INICIAL
+   7. TELA INICIAL
 ===================================== */
 
 .main-content {
     display: flex;
     flex: 1;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
     min-width: 0;
+    min-height: 0;
     height: 100%;
     padding: 40px 24px;
-
-    background-color: var(--bg-main);
     overflow-y: auto;
 }
 
@@ -1128,341 +382,377 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-
     width: 100%;
     max-width: 720px;
     margin: auto;
     text-align: center;
 }
 
-/* Título de boas-vindas */
-
 .welcome-container h1 {
-    margin: 0 0 12px;
-
-    font-family: var(--font-family);
+    margin-bottom: 12px;
     font-size: 32px;
     font-weight: 600;
-    color: var(--text-primary);
 }
-
-/* Texto de apresentação */
 
 .welcome-container p {
     max-width: 540px;
-    margin: 0 0 32px;
-
-    font-family: var(--font-family);
+    margin-bottom: 32px;
     font-size: 16px;
     line-height: 1.6;
     color: var(--text-secondary);
 }
 
-/* Campo de mensagem */
-
 .welcome-input {
     display: flex;
     flex-direction: column;
-
+    gap: 14px;
     width: 100%;
-    min-height: 150px;
     padding: 18px;
-
-    background-color: var(--bg-input-box);
+    background: var(--bg-input-box);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-card);
+    text-align: left;
 }
 
-/* Área de texto */
+.welcome-input label {
+    font-size: 14px;
+}
 
 .welcome-input textarea {
     width: 100%;
     min-height: 65px;
+    max-height: 220px;
     padding: 8px;
-
     border: none;
-    outline: none;
     resize: vertical;
-
     background: transparent;
     color: var(--text-primary);
-
-    font-family: var(--font-family);
     font-size: 15px;
+    line-height: 1.5;
 }
 
-/* Ações do campo */
-
+.input-options,
 .input-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
-
-    margin-top: auto;
 }
 
-/* Botões de ação */
-
+.suggestion-button,
 .input-actions button {
     min-height: 36px;
-    padding: 8px 14px;
-
-    border: none;
-    border-radius: var(--radius-pill);
-
-    background-color: var(--bg-pill-cream);
-    color: var(--text-secondary);
-
-    font-family: var(--font-family);
-    font-size: 13px;
-
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.input-actions button:hover {
-    background-color: var(--bg-btn-active);
-}
-
-/* Botão de iniciar conversa */
-
-#start-chat {
-    min-height: 40px;
-    padding: 10px 22px;
-
-    border: none;
-    border-radius: var(--radius-pill);
-
-    background-color: var(--bg-btn-active);
-    color: var(--text-primary);
-
-    font-family: var(--font-family);
-    font-size: 14px;
-    font-weight: 600;
-
-    cursor: pointer;
-    transition: opacity 0.2s ease;
-}
-
-#start-chat:hover {
-    opacity: 0.8;
-}
-
-/* Sugestões de perguntas */
-
-.suggestion-button {
-    padding: 9px 16px;
-
+    padding: 9px 14px;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-pill);
-
-    background-color: var(--bg-pill-cream);
+    background: var(--bg-pill-cream);
     color: var(--text-secondary);
-
-    font-family: var(--font-family);
     font-size: 13px;
-
-    cursor: pointer;
-    transition: background-color 0.2s ease;
 }
 
-.suggestion-button:hover {
-    background-color: var(--bg-btn-active);
+.suggestion-button:hover,
+.input-actions button:hover {
+    background: var(--bg-btn-active);
+}
+
+#start-chat {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--bg-btn-active);
+    font-size: 14px;
+    font-weight: 600;
 }
 
 
 /* =====================================
-   TELA DE CONVERSA
+   8. TELA DE CONVERSA
 ===================================== */
 
 .chat-screen {
-    display: none;
+    display: flex;
     flex: 1;
     flex-direction: column;
-
     min-width: 0;
     min-height: 0;
     height: 100%;
     padding: 24px 40px;
-
-    background-color: var(--bg-main);
+    overflow: hidden;
 }
-
-/* Cabeçalho da conversa */
 
 .chat-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-
-    width: 100%;
+    flex-shrink: 0;
+    gap: 12px;
     padding-bottom: 18px;
-
     border-bottom: 1px solid var(--border-subtle);
 }
 
 .chat-header h2 {
-    margin: 0;
-
-    font-family: var(--font-family);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 18px;
     font-weight: 600;
-    color: var(--text-primary);
 }
 
-/* Área das mensagens */
+.chat-header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.chat-header-actions button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--bg-pill-cream);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+
+/* =====================================
+   9. MENSAGENS
+===================================== */
 
 #chat-messages {
     display: flex;
     flex: 1;
     flex-direction: column;
     gap: 18px;
-
+    min-height: 0;
     width: 100%;
     max-width: 850px;
     margin: 0 auto;
     padding: 24px 0;
-
     overflow-y: auto;
+    overscroll-behavior: contain;
 }
-
-/* Mensagens em geral */
 
 .message {
+    flex-shrink: 0;
     max-width: 75%;
     padding: 14px 18px;
-
     border-radius: var(--radius-bubble);
-
-    font-family: var(--font-family);
     font-size: 14px;
     line-height: 1.6;
-
     overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }
-
-/* Mensagem do usuário */
 
 .user-message {
     align-self: flex-end;
-
-    background-color: var(--bg-input-box);
-    color: var(--text-primary);
-
+    background: var(--bg-input-box);
     border-bottom-right-radius: 6px;
 }
 
-/* Mensagem da PalmirinhIA */
-
 .bot-message {
     align-self: flex-start;
-
-    background-color: var(--bg-sidebar-drawer);
-    color: var(--text-primary);
-
+    background: var(--bg-sidebar-drawer);
     border-bottom-left-radius: 6px;
 }
 
-/* Campo de digitação */
+.bot-message p,
+.bot-message h4 {
+    margin-bottom: 10px;
+}
 
-.chat-input-container {
+.bot-message ul,
+.bot-message ol {
+    padding-left: 22px;
+    margin: 8px 0;
+}
+
+.bot-message li {
+    margin-bottom: 5px;
+}
+
+.bot-message > :last-child {
+    margin-bottom: 0;
+}
+
+.is-loading {
+    color: var(--text-secondary);
+    animation: loading-pulse 1.5s infinite;
+}
+
+.is-error {
+    background: #FAEEEE;
+    color: #8B4545;
+}
+
+@keyframes loading-pulse {
+    50% {
+        opacity: 0.5;
+    }
+}
+
+
+/* =====================================
+   10. CAMPO DE DIGITAÇÃO
+===================================== */
+
+.chat-input-area {
     display: flex;
     align-items: flex-end;
+    flex-shrink: 0;
     gap: 12px;
-
     width: 100%;
     max-width: 850px;
     margin: 0 auto;
     padding: 14px 18px;
-
-    background-color: var(--bg-input-box);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-card);
+    background: var(--bg-input-box);
 }
-
-/* Área de texto da conversa */
 
 #chat-input {
     flex: 1;
     min-width: 0;
     min-height: 42px;
-    max-height: 150px;
+    max-height: 140px;
     padding: 10px 4px;
-
     border: none;
-    outline: none;
-    resize: vertical;
-
+    resize: none;
+    overflow-y: auto;
     background: transparent;
     color: var(--text-primary);
-
-    font-family: var(--font-family);
-    font-size: 14px;
+    font-size: 15px;
+    line-height: 1.5;
 }
-
-/* Botão de enviar */
 
 #send-message {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 42px;
-    height: 42px;
     flex-shrink: 0;
-
+    min-height: 42px;
+    padding: 10px 18px;
     border: none;
-    border-radius: 50%;
-
-    background-color: var(--bg-btn-active);
-    color: var(--text-primary);
-
-    cursor: pointer;
-    transition: opacity 0.2s ease;
+    border-radius: var(--radius-pill);
+    background: var(--bg-btn-active);
+    font-size: 14px;
+    font-weight: 600;
 }
-
-#send-message:hover {
-    opacity: 0.75;
-}
-
-/* Rolagem das mensagens */
-
-#chat-messages::-webkit-scrollbar {
-    width: 6px;
-}
-
-#chat-messages::-webkit-scrollbar-thumb {
-    background-color: var(--border-subtle);
-    border-radius: 10px;
-}
-
-/* Responsividade */
-
-@media (max-width: 768px) {
-    .chat-screen {
-        padding: 18px 16px;
-    }
-
-    .message {
-        max-width: 90%;
-    }
-}
-
 
 
 /* =====================================
-   25. RESPONSIVIDADE DA PALMIRINHIA
+   11. JANELAS PERSONALIZADAS
 ===================================== */
 
-/* Tablets */
+#palmirinhia-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.palmirinhia-dialog {
+    width: 100%;
+    max-width: 420px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 26px;
+    border-radius: 24px;
+    background: var(--bg-sidebar-drawer);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.palmirinhia-dialog h2 {
+    margin-bottom: 10px;
+    font-size: 20px;
+}
+
+.palmirinhia-dialog p {
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.palmirinhia-dialog textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    resize: vertical;
+    background: white;
+}
+
+.palmirinhia-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.palmirinhia-dialog-actions button {
+    min-height: 40px;
+    padding: 9px 18px;
+    border: none;
+    border-radius: var(--radius-pill);
+}
+
+.palmirinhia-dialog-cancel {
+    background: white;
+}
+
+.palmirinhia-dialog-confirm {
+    background: var(--bg-btn-active);
+    font-weight: 600;
+}
+
+.palmirinhia-dialog-confirm.danger {
+    background: #F4DADA;
+}
+
+#palmirinhia-toast {
+    position: fixed;
+    z-index: 10000;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 40px);
+    padding: 13px 20px;
+    border-radius: 20px;
+    background: #333333;
+    color: white;
+    font-size: 14px;
+    text-align: center;
+}
+
+
+/* =====================================
+   12. BARRAS DE ROLAGEM
+===================================== */
+
+#chat-messages::-webkit-scrollbar,
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+#chat-messages::-webkit-scrollbar-thumb,
+.sidebar::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border-radius: 10px;
+}
+
+
+/* =====================================
+   13. TABLETS
+===================================== */
 
 @media (max-width: 900px) {
 
-    .sidebar {
-        width: 200px;
-        min-width: 200px;
-        padding: 20px 12px;
+    :root {
+        --drawer-width: 200px;
     }
 
     .main-content {
@@ -1473,43 +763,103 @@ body {
         padding: 20px;
     }
 
+    .welcome-container h1 {
+        font-size: 28px;
+    }
+
 }
 
-/* Celulares */
+
+/* =====================================
+   14. CELULARES
+===================================== */
 
 @media (max-width: 600px) {
 
-    html,
-    body {
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-    }
-
-    #app {
-        width: 100%;
-        height: 100dvh;
-        min-height: 0;
-        overflow: hidden;
-    }
-
     .left-rail {
-        width: 42px;
-        min-width: 42px;
-    }
-
-    .sidebar {
         display: none;
     }
 
+    .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1001;
+        width: min(280px, 85vw);
+        height: 100%;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.25s ease,
+                    visibility 0.25s;
+    }
+
+    .sidebar.sidebar-open {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s,
+                    visibility 0.25s;
+    }
+
+    .sidebar-overlay.overlay-visible {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .close-sidebar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 12px;
+        background: var(--bg-input-box);
+        font-size: 24px;
+    }
+
+    .menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 12px;
+        background: var(--bg-input-box);
+    }
+
+    .menu-toggle svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .mobile-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin-bottom: 24px;
+        font-weight: 600;
+    }
+
     .main-content {
-        flex: 1;
-        min-width: 0;
-        padding: 24px 14px;
+        padding: 16px;
     }
 
     .welcome-container {
-        max-width: 100%;
+        padding: 16px 0;
     }
 
     .welcome-container h1 {
@@ -1518,50 +868,64 @@ body {
 
     .welcome-container p {
         font-size: 14px;
+        margin-bottom: 24px;
     }
 
     .welcome-input {
         padding: 14px;
-        min-height: 135px;
     }
 
-    .input-actions {
-        flex-wrap: wrap;
-        gap: 8px;
+    .welcome-input textarea,
+    #chat-input,
+    .palmirinhia-dialog textarea {
+        font-size: 16px;
     }
 
+    .suggestion-button,
     .input-actions button {
+        padding: 9px 12px;
         font-size: 12px;
-        padding: 8px 11px;
-    }
-
-    .suggestion-button {
-        font-size: 12px;
-        padding: 8px 12px;
     }
 
     .chat-screen {
-        flex: 1;
-        min-width: 0;
-        padding: 16px 12px;
+        padding: 12px;
+        padding-bottom: max(
+            12px,
+            env(safe-area-inset-bottom)
+        );
+    }
+
+    .chat-header {
+        gap: 8px;
+        padding-bottom: 12px;
+    }
+
+    .chat-header h2 {
+        font-size: 15px;
+    }
+
+    .chat-header-actions button {
+        padding: 8px 10px;
+        font-size: 11px;
     }
 
     #chat-messages {
-        padding: 18px 0;
+        padding: 16px 0;
+        gap: 12px;
     }
 
     .message {
-        max-width: 90%;
-        font-size: 13px;
+        max-width: 92%;
+        font-size: 14px;
     }
 
-    .chat-input-container {
+    .chat-input-area {
         padding: 10px;
         gap: 8px;
     }
 
-    #chat-input {
-        font-size: 13px;
+    #send-message {
+        padding: 10px 12px;
     }
 
     .palmirinhia-dialog {
@@ -1570,98 +934,34 @@ body {
 
 }
 
-/* Telas muito pequenas */
+
+/* =====================================
+   15. TELAS MUITO PEQUENAS
+===================================== */
 
 @media (max-width: 380px) {
-
-    .left-rail {
-        display: none;
-    }
 
     .welcome-container h1 {
         font-size: 22px;
     }
 
-    .input-actions {
-        justify-content: center;
+    .chat-header-actions #chat-new-btn {
+        display: none;
+    }
+
+    .input-options {
+        gap: 6px;
     }
 
 }
 
-.menu-toggle {
-    display: none;
-    width: 40px;
-    height: 40px;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 12px;
-    background: var(--bg-input-box);
-    color: var(--text-primary);
-    cursor: pointer;
-}
+@media (prefers-reduced-motion: reduce) {
 
-.menu-toggle svg {
-    width: 22px;
-    height: 22px;
-}
-
-@media (max-width: 600px) {
-    .menu-toggle {
-        display: flex;
-    }
-}
-
-/* Fundo escurecido atrás do menu */
-.sidebar-overlay {
-    display: none;
-}
-
-@media (max-width: 600px) {
-
-    .sidebar {
-        display: flex;
-        position: fixed;
-        top: 0;
-        left: 42px;
-        bottom: 0;
-        z-index: 1001;
-
-        width: 260px;
-        min-width: 260px;
-        height: 100%;
-
-        transform: translateX(-120%);
-        transition: transform 0.3s ease;
-        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
     }
 
-    .sidebar.sidebar-open {
-        transform: translateX(0);
-    }
-
-    .sidebar-overlay {
-        display: block;
-        position: fixed;
-        inset: 0;
-        z-index: 1000;
-
-        background: rgba(0, 0, 0, 0.35);
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.3s ease, visibility 0.3s ease;
-    }
-
-    .sidebar-overlay.overlay-visible {
-        opacity: 1;
-        visibility: visible;
-    }
 }
-
-
-
-/* Estamos ensinando o navegador a posicionar cada área:
-- display: flex: coloca as três áreas lado a lado.
-- width: determina a largura das laterais.
-- background-color: aplica as cores do projeto.
-- flex: 1: faz o conteúdo principal ocupar o espaço restante. */
