@@ -965,3 +965,17 @@ textarea:focus-visible {
     }
 
 }
+
+/* Login das APIs */
+.api-login { margin:auto; width:min(480px,94vw); max-height:92dvh; overflow:auto; border:1px solid var(--border-subtle); border-radius:24px; padding:24px; background:var(--bg-sidebar-drawer); color:var(--text-primary); }
+.api-login::backdrop { background:#0006; }
+.api-login-form { display:grid; gap:12px; }
+.api-login-form fieldset { min-width:0; display:grid; gap:8px; border:1px solid var(--border-subtle); border-radius:14px; padding:12px; background:white; }
+.api-login-form legend { font-weight:600; }
+.api-login-form label { display:grid; gap:5px; font-size:14px; }
+.api-login-form input { width:100%; border:1px solid var(--border-subtle); border-radius:10px; padding:10px; font-size:16px; }
+.api-login-form input[readonly] { background:#f4f4f4; }
+.api-login-form button { border:0; border-radius:999px; padding:10px 15px; background:var(--bg-btn-login); }
+.api-login-actions { display:flex; justify-content:flex-end; gap:8px; }
+.api-login-form p,.api-login-form small { font-size:13px; overflow-wrap:anywhere; }
+.chat-upload-photo { display:block; max-width:100%; max-height:350px; object-fit:contain; border-radius:12px; margin-top:8px; }
