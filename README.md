@@ -13,17 +13,17 @@ Assistente virtual culinária inspirada na saudosa Palmirinha, desenvolvida com 
 ## Tecnologias
 
 - HTML5, CSS3 e JavaScript Vanilla.
-- Python e Flask.
-- Azure OpenAI — GPT-4.1-mini.
-- Azure Speech Services.
+- Azure OpenAI — GPT-4.1-mini (API Responses).
+- Azure Speech Services (SDK JavaScript via CDN).
+- LocalStorage para persistência local.
 
 ## Como executar
 
 1. Clone o repositório.
 2. Abra o projeto no Visual Studio Code.
-3. Instale as dependências e configure o arquivo `.env`.
-4. Inicie o backend com `python server.py`.
-5. Para executar a interface pelo Live Server, abra o `index.html` e clique em **Go Live**, desde que o front-end esteja configurado para acessar o Flask.
+3. Certifique-se de que o arquivo `.env` na raiz contém as configurações públicas (`AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_MODEL`, `AZURE_SPEECH_REGION`, `AZURE_SPEECH_VOICE`).
+4. Abra o `index.html` e clique em **Go Live** (extensão Live Server).
+5. Clique em **Entrar** no menu lateral para inserir suas chaves do Azure OpenAI e Azure Speech Services.
 
 ## Segurança
 

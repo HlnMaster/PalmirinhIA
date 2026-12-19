@@ -8,39 +8,33 @@
 
 
 
-const AZURE_CONFIG = { endpoint: '', apiKey: '', deployment: '' };
-const AZURE_SPEECH_CONFIG = { region: '', voice: '', apiKey: '' };
-let DEFAULT_SPEECH_REGION = '';
-let CONFIG_ID = '';
+const AZURE_CONFIG = { endpoint: 'https://palmirinhia.services.ai.azure.com/openai/v1/responses', apiKey: '', deployment: 'gpt-4.1-mini' };
+const AZURE_SPEECH_CONFIG = { region: 'canadacentral', voice: 'pt-BR-FranciscaNeural', apiKey: '' };
+let DEFAULT_SPEECH_REGION = 'canadacentral';
+const ENV_KEYS = { openaiKey: '', speechKey: '' };
+let CONFIG_ID = JSON.stringify([AZURE_CONFIG.endpoint, AZURE_CONFIG.deployment, AZURE_SPEECH_CONFIG.voice]);
 
+// O arquivo config.env é opcional: uma falha não impede a interface de iniciar.
 async function loadPublicConfig() {
-    const response = await fetch(new URL('.env', document.baseURI), {cache: 'no-store'});
-    if (!response.ok) throw new Error('Não foi possível carregar o .env');
-    const values = Object.create(null);
-    for (const line of (await response.text()).split(/\r?\n/)) {
-        const match = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
-        if (match) values[match[1]] = match[2];
+    try {
+        const response = await fetch(new URL('config.env', document.baseURI), {cache: 'no-store', signal: AbortSignal.timeout(4000)});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const values = Object.create(null);
+        for (const line of (await response.text()).replace(/^\uFEFF/, '').split(/\r?\n/)) {
+            const match = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
+            if (match) values[match[1]] = match[2].replace(/^(["'])(.*)\1$/, '$2');
+        }
+        if (values.AZURE_OPENAI_ENDPOINT !== AZURE_CONFIG.endpoint || values.AZURE_OPENAI_MODEL !== AZURE_CONFIG.deployment || values.AZURE_SPEECH_VOICE !== AZURE_SPEECH_CONFIG.voice) throw new Error('Configuração pública inválida');
+        if (/^[a-z0-9]{1,40}$/.test(values.AZURE_SPEECH_REGION || '')) DEFAULT_SPEECH_REGION = AZURE_SPEECH_CONFIG.region = values.AZURE_SPEECH_REGION;
+        ENV_KEYS.openaiKey = values.AZURE_OPENAI_API_KEY || '';
+        ENV_KEYS.speechKey = values.AZURE_SPEECH_API_KEY || '';
+    } catch {
+        console.warn('Arquivo config.env indisponível ou inválido. Usando configurações padrão e login manual/localStorage.');
     }
-    const endpoint = new URL(values.AZURE_OPENAI_ENDPOINT);
-    if (endpoint.protocol !== 'https:' || endpoint.hostname !== 'palmirinhia.services.ai.azure.com' || endpoint.pathname !== '/openai/v1/responses' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) throw new Error('Endpoint inválido');
-    if (!/^[a-zA-Z0-9._-]+$/.test(values.AZURE_OPENAI_MODEL || '') || !/^[a-z0-9]{1,40}$/.test(values.AZURE_SPEECH_REGION || '') || !/^[a-zA-Z0-9-]+$/.test(values.AZURE_SPEECH_VOICE || '')) throw new Error('Configuração inválida');
-    AZURE_CONFIG.endpoint = endpoint.href;
-    AZURE_CONFIG.deployment = values.AZURE_OPENAI_MODEL;
-    DEFAULT_SPEECH_REGION = AZURE_SPEECH_CONFIG.region = values.AZURE_SPEECH_REGION;
-    AZURE_SPEECH_CONFIG.voice = values.AZURE_SPEECH_VOICE;
-    CONFIG_ID = JSON.stringify([endpoint.href, AZURE_CONFIG.deployment, AZURE_SPEECH_CONFIG.voice]);
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
-    try { await loadPublicConfig(); }
-    catch (error) {
-        const message = document.createElement('p');
-        message.setAttribute('role', 'alert');
-        message.textContent = 'Não foi possível iniciar a PalmirinhIA. Confira o arquivo .env na raiz e execute pelo Go Live.';
-        document.body.prepend(message);
-        console.error('Falha ao carregar configurações públicas.');
-        return;
-    }
+    await loadPublicConfig();
 
     /* =====================================
 
@@ -79,6 +73,8 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 
     const chatMessages = document.getElementById("chat-messages");
+
+    const chatTitle = document.getElementById("chat-title");
 
 
 
@@ -1140,6 +1136,15 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
     let savedConversations = [];
 
+    let activeRequestController = null;
+
+    function abortActiveRequest() {
+        if (activeRequestController) {
+            activeRequestController.abort();
+            activeRequestController = null;
+        }
+    }
+
 
 
 
@@ -1740,7 +1745,7 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
                 generateConversationTitle(userMessage);
 
-
+            if (chatTitle) chatTitle.textContent = currentConversation.title;
 
         }
 
@@ -1798,7 +1803,11 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         if (blocked()) return;
 
+        abortActiveRequest();
+
         clearAttachment();
+
+        clearWelcomeContexts();
 
         stopVoiceActivity();
 
@@ -1893,6 +1902,8 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
         });
 
 
+
+        if (chatTitle) chatTitle.textContent = currentConversation?.title || "Nova conversa";
 
         welcomeScreen.hidden = true;
 
@@ -2051,7 +2062,8 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
             }
 
-
+            abortActiveRequest();
+            activeRequestController = new AbortController();
 
             const response = await fetch(AZURE_CONFIG.endpoint, {
 
@@ -2069,7 +2081,7 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
                 },
 
-
+                signal: activeRequestController.signal,
 
                 body: JSON.stringify({
 
@@ -2173,7 +2185,15 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
             const data = await response.json();
 
+            if (data.error) {
 
+                const apiError = new Error(data.error.message || "Erro na resposta da API.");
+
+                apiError.code = data.error.code;
+
+                throw apiError;
+
+            }
 
             let answer = data.output_text;
 
@@ -2225,6 +2245,12 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
             }
 
+            if (data.status === "incomplete") {
+
+                answer += "\n\n_(Resposta cortada pelo limite de tamanho. Peça para continuar se precisar.)_";
+
+            }
+
 
 
             conversationHistory.push({
@@ -2255,13 +2281,23 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         } catch (error) {
 
+            if (error.name === "AbortError") {
 
+                botMessage.remove();
+
+                conversationHistory.pop();
+
+                return;
+
+            }
 
             console.error("Erro na API do Azure:", error);
 
 
 
             conversationHistory.pop();
+
+            botMessage.classList.add("is-error");
 
 
 
@@ -2329,6 +2365,14 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
 
 
+            } else if (error instanceof TypeError) {
+
+                botMessage.textContent =
+
+                    "Ops, amiguinho! Não consegui conectar ao servidor do Azure. " +
+
+                    "Verifique sua internet ou se o navegador bloqueou a requisição (CORS).";
+
             } else {
 
 
@@ -2346,6 +2390,8 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
 
         } finally {
+
+            activeRequestController = null;
 
             setBusy(false);
 
@@ -2378,6 +2424,8 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
     function showChatScreen() {
 
 
+
+        if (chatTitle) chatTitle.textContent = currentConversation?.title || "Nova conversa";
 
         welcomeScreen.hidden = true;
 
@@ -2415,6 +2463,86 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
 
 
+    const welcomeContexts = { fridge: "", pantry: "", budget: "", restriction: "" };
+
+    const contextConfig = {
+        fridge: {
+            label: "Geladeira",
+            prefix: "Estes são os ingredientes que tenho na minha geladeira: ",
+            suffix: ". Sugira receitas que eu possa preparar com eles."
+        },
+        pantry: {
+            label: "Despensa",
+            prefix: "Estes são os alimentos que tenho na minha despensa: ",
+            suffix: ". O que posso preparar com eles?"
+        },
+        budget: {
+            label: "Orçamento",
+            prefix: "Meu orçamento para preparar uma refeição é ",
+            suffix: ". Sugira uma receita econômica e seus ingredientes."
+        },
+        restriction: {
+            label: "Restrição",
+            prefix: "Minha restrição ou preferência alimentar é: ",
+            suffix: ". Sugira receitas adequadas a essa condição."
+        }
+    };
+
+    const welcomeContextChips = document.getElementById("welcome-context-chips");
+
+    function renderWelcomeContexts() {
+        if (!welcomeContextChips) return;
+        welcomeContextChips.replaceChildren();
+        const entries = Object.entries(welcomeContexts).filter(([, value]) => value.trim() !== "");
+        welcomeContextChips.hidden = entries.length === 0;
+
+        suggestionButtons.forEach(btn => {
+            const key = btn.dataset.context;
+            btn.classList.toggle("is-active", Boolean(key && welcomeContexts[key]));
+        });
+
+        for (const [key, value] of entries) {
+            const chip = document.createElement("span");
+            chip.className = "context-chip";
+
+            const label = document.createElement("span");
+            label.className = "context-chip-label";
+            label.textContent = contextConfig[key].label + ":";
+
+            const text = document.createElement("span");
+            text.className = "context-chip-value";
+            text.textContent = value;
+            text.title = value;
+
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "context-chip-remove";
+            removeBtn.setAttribute("aria-label", "Remover contexto " + contextConfig[key].label);
+            removeBtn.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+            removeBtn.addEventListener("click", () => {
+                welcomeContexts[key] = "";
+                renderWelcomeContexts();
+            });
+
+            chip.append(label, text, removeBtn);
+            welcomeContextChips.append(chip);
+        }
+    }
+
+    function clearWelcomeContexts() {
+        for (const key of Object.keys(welcomeContexts)) {
+            welcomeContexts[key] = "";
+        }
+        renderWelcomeContexts();
+    }
+
+    function buildWelcomeContextPrompt() {
+        return Object.entries(welcomeContexts)
+            .filter(([, value]) => value.trim() !== "")
+            .map(([key, value]) => contextConfig[key].prefix + value.trim() + contextConfig[key].suffix)
+            .join(" ");
+    }
+
     function sendMessage() {
         if (!requireApiLogin()) return;
 
@@ -2430,7 +2558,11 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         const question = ingredientInput.value.trim();
 
-        const message = (question || (attachment ? "Analise este anexo e sugira receitas." : "")) + (attachment ? "\n[Anexo: " + attachment.name + "]" : "");
+        const contextPrompt = buildWelcomeContextPrompt();
+
+        const combinedText = [question, contextPrompt].filter(Boolean).join("\n\n");
+
+        const message = (combinedText || (attachment ? "Analise este anexo e sugira receitas." : "")) + (attachment ? "\n[Anexo: " + attachment.name + "]" : "");
 
 
 
@@ -2464,7 +2596,7 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         ingredientInput.value = "";
 
-
+        clearWelcomeContexts();
 
         clearAttachment();
 
@@ -2559,7 +2691,11 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         if (blocked()) return;
 
+        abortActiveRequest();
+
         clearAttachment();
+
+        clearWelcomeContexts();
 
         stopVoiceActivity();
 
@@ -2583,7 +2719,7 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         currentConversation = null;
 
-
+        if (chatTitle) chatTitle.textContent = "PalmirinhIA";
 
         initializeConversation();
 
@@ -2715,15 +2851,9 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
 
 
-        ingredientInput.value =
+        welcomeContexts.fridge = ingredients;
 
-            "Estes são os ingredientes que tenho na minha geladeira: " +
-
-            ingredients +
-
-            ". Sugira receitas que eu possa preparar com eles.";
-
-
+        renderWelcomeContexts();
 
         ingredientInput.focus();
 
@@ -2769,15 +2899,9 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
 
 
-        ingredientInput.value =
+        welcomeContexts.pantry = ingredients;
 
-            "Estes são os alimentos que tenho na minha despensa: " +
-
-            ingredients +
-
-            ". O que posso preparar com eles?";
-
-
+        renderWelcomeContexts();
 
         ingredientInput.focus();
 
@@ -2823,15 +2947,9 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
 
 
-        ingredientInput.value =
+        welcomeContexts.budget = budget;
 
-            "Meu orçamento para preparar uma refeição é " +
-
-            budget +
-
-            ". Sugira uma receita econômica e seus ingredientes.";
-
-
+        renderWelcomeContexts();
 
         ingredientInput.focus();
 
@@ -2877,15 +2995,9 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
 
 
-        ingredientInput.value =
+        welcomeContexts.restriction = restriction;
 
-            "Minha restrição ou preferência alimentar é: " +
-
-            restriction +
-
-            ". Sugira receitas adequadas a essa condição.";
-
-
+        renderWelcomeContexts();
 
         ingredientInput.focus();
 
@@ -2911,59 +3023,25 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         button.addEventListener("click", function () {
 
+            const contextType = button.dataset.context;
 
-
-            const suggestion = button.textContent.trim();
-
-
-
-            if (suggestion === "Minha geladeira") {
-
-
+            if (contextType === "fridge") {
 
                 useFridge();
 
-
-
-            } else if (suggestion === "Minha despensa") {
-
-
+            } else if (contextType === "pantry") {
 
                 usePantry();
 
-
-
-            } else if (suggestion === "Meu orçamento") {
-
-
+            } else if (contextType === "budget") {
 
                 useBudget();
 
-
-
-            } else if (suggestion === "Minha restrição") {
-
-
+            } else if (contextType === "restriction") {
 
                 useRestriction();
 
-
-
-            } else {
-
-
-
-                ingredientInput.value = suggestion;
-
-
-
-                ingredientInput.focus();
-
-
-
             }
-
-
 
         });
 
@@ -3003,9 +3081,11 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
     const attachmentStatus = document.createElement("div");
 
-    attachmentStatus.style.cssText = "display:none;padding:8px;overflow-wrap:anywhere;font-size:13px;";
+    attachmentStatus.className = "attachment-status";
 
     const attachmentLabel = document.createElement("span");
+
+    attachmentLabel.className = "attachment-status-text";
 
     attachmentLabel.setAttribute("aria-live", "polite");
 
@@ -3013,7 +3093,11 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
     removeAttachment.type = "button";
 
-    removeAttachment.textContent = "Remover anexo";
+    removeAttachment.className = "attachment-status-remove";
+
+    removeAttachment.setAttribute("aria-label", "Remover anexo");
+
+    removeAttachment.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
 
     removeAttachment.addEventListener("click", clearAttachment);
 
@@ -3025,9 +3109,11 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
     chatAttach.type = "button";
 
-    chatAttach.textContent = "Anexar";
+    chatAttach.className = "tool-btn";
 
-    chatAttach.setAttribute("aria-label", "Anexar arquivo");
+    chatAttach.innerHTML = '<i class="fa-solid fa-paperclip" aria-hidden="true"></i><span>Anexar</span>';
+
+    chatAttach.setAttribute("aria-label", "Anexar foto ou arquivo");
 
     chatInput.before(chatAttach);
 
@@ -3051,7 +3137,7 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         fileInput.value = "";
 
-        attachmentStatus.style.display = "none";
+        attachmentStatus.classList.remove("is-visible");
 
     }
 
@@ -3081,9 +3167,10 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         (chatScreen.hidden ? ingredientInput : chatInput).after(attachmentStatus);
 
-        attachmentStatus.style.display = "block";
+        attachmentStatus.classList.add("is-visible");
 
-        attachmentLabel.textContent = "Lendo " + file.name + "… ";
+        attachmentLabel.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>';
+        attachmentLabel.append(document.createTextNode("Lendo " + file.name + "…"));
 
         try {
 
@@ -3103,7 +3190,9 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
             pendingAttachment = { name: file.name, kind: image ? "image" : "text", data, originalFile: image ? file : null };
 
-            attachmentLabel.textContent = "Anexo: " + file.name + " ";
+            const iconClass = image ? "fa-regular fa-image" : "fa-regular fa-file-lines";
+            attachmentLabel.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i>`;
+            attachmentLabel.append(document.createTextNode(file.name));
 
         } catch (error) {
 
@@ -3267,22 +3356,23 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
             return localStorage.getItem(API_STORAGE_KEY) === data;
         } catch { return false; }
     }
+    let suppressEnvFallback = false;
     function restoreApiCredentials() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(API_STORAGE_KEY) || 'null');
-            if (!saved || typeof saved.openaiKey !== 'string' || !saved.openaiKey.trim() ||
-                typeof saved.speechKey !== 'string' || !saved.speechKey.trim() ||
-                typeof saved.region !== 'string' || !/^[a-z0-9]{1,40}$/.test(saved.region)) return;
-            openKey.value = saved.openaiKey;
-            speechKey.value = saved.speechKey;
-            regionField.value = saved.region;
-            if (saved.validated === true && saved.configId === CONFIG_ID) {
-                AZURE_CONFIG.apiKey = saved.openaiKey;
-                AZURE_SPEECH_CONFIG.apiKey = saved.speechKey;
-                AZURE_SPEECH_CONFIG.region = saved.region;
-                loginButton.textContent = 'Sair';
-            }
-        } catch { showToast('Não foi possível recuperar as configurações locais.'); }
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(API_STORAGE_KEY) || 'null'); }
+        catch { showToast('Não foi possível recuperar as configurações locais.'); }
+        const a = typeof saved?.openaiKey === 'string' ? saved.openaiKey.trim() : '';
+        const b = typeof saved?.speechKey === 'string' ? saved.speechKey.trim() : '';
+        const region = typeof saved?.region === 'string' && /^[a-z0-9]{1,40}$/.test(saved.region) ? saved.region : DEFAULT_SPEECH_REGION;
+        openKey.value = a || (suppressEnvFallback ? '' : ENV_KEYS.openaiKey);
+        speechKey.value = b || (suppressEnvFallback ? '' : ENV_KEYS.speechKey);
+        regionField.value = region;
+        if (a && b && saved.validated === true && saved.configId === CONFIG_ID && !suppressEnvFallback) {
+            AZURE_CONFIG.apiKey = a;
+            AZURE_SPEECH_CONFIG.apiKey = b;
+            AZURE_SPEECH_CONFIG.region = region;
+            loginButton.textContent = 'Sair';
+        }
     }
     restoreApiCredentials();
     function clearLoginFields() {
@@ -3301,6 +3391,7 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
     }));
     apiDialog.querySelector('#api-forget').addEventListener('click', () => {
         if (validating) return;
+        suppressEnvFallback = true;
         try { localStorage.removeItem(API_STORAGE_KEY); clearLoginFields(); regionField.value = DEFAULT_SPEECH_REGION; showToast('Credenciais apagadas.'); }
         catch { showToast('Não foi possível apagar as credenciais.'); }
     });
@@ -3341,12 +3432,12 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
             const ok=results[0].status==='fulfilled', voiceOk=results[1].status==='fulfilled';
             openStatus.textContent=ok?'OpenAI conectado.':`Falha OpenAI. Confira a chave, o recurso fixo e o modelo ${AZURE_CONFIG.deployment}. Verifique também rede/CORS e cota.`;
             speechStatus.textContent=voiceOk?'Speech conectado.':`Falha Speech. Confira a chave e a região ${region}. Voz: ${AZURE_SPEECH_CONFIG.voice}. Idioma: pt-BR. Verifique rede e disponibilidade.`;
-            if(ok && voiceOk) { AZURE_CONFIG.apiKey=a; AZURE_SPEECH_CONFIG.apiKey=b; AZURE_SPEECH_CONFIG.region=region; loginButton.textContent='Sair'; const saved = saveApiCredentials(a, b, region, true); apiDialog.close(); showToast(saved ? 'APIs conectadas e salvas!' : 'APIs conectadas, mas não foi possível salvar neste navegador.'); }
+            if(ok && voiceOk) { suppressEnvFallback = false; AZURE_CONFIG.apiKey=a; AZURE_SPEECH_CONFIG.apiKey=b; AZURE_SPEECH_CONFIG.region=region; loginButton.textContent='Sair'; const saved = saveApiCredentials(a, b, region, true); apiDialog.close(); showToast(saved ? 'APIs conectadas e salvas!' : 'APIs conectadas, mas não foi possível salvar neste navegador.'); }
         } finally { validating=false; controls.forEach(c=>c.disabled=false); }
     });
     loginButton?.addEventListener('click', () => {
         if(blocked()) return;
-        if(AZURE_CONFIG.apiKey) { stopVoiceActivity(); AZURE_CONFIG.apiKey=''; AZURE_SPEECH_CONFIG.apiKey=''; clearLoginFields(); loginButton.textContent='Entrar'; try { localStorage.removeItem(API_STORAGE_KEY); showToast('APIs desconectadas e credenciais apagadas.'); } catch { showToast('APIs desconectadas. Não foi possível apagar o armazenamento local.'); } }
+        if(AZURE_CONFIG.apiKey) { suppressEnvFallback = true; abortActiveRequest(); stopVoiceActivity(); AZURE_CONFIG.apiKey=''; AZURE_SPEECH_CONFIG.apiKey=''; clearLoginFields(); loginButton.textContent='Entrar'; try { localStorage.removeItem(API_STORAGE_KEY); showToast('APIs desconectadas e credenciais apagadas.'); } catch { showToast('APIs desconectadas. Não foi possível apagar o armazenamento local.'); } }
         else requireApiLogin();
     });
 
@@ -3549,27 +3640,9 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
     let recognition = null;
 
+    let azureRecognizer = null;
+
     let voiceGeneration = 0;
-
-    const voiceStyle = document.createElement("style");
-
-    voiceStyle.textContent = `
-
-        .voice-controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-
-        .voice-control { border:1px solid #E5E4D7; border-radius:999px;
-
-            padding:8px 12px; background:#FAF9EE; font:inherit; font-size:12px; cursor:pointer; }
-
-        .voice-control[aria-pressed="true"] { background:#E8D3E8; }
-
-        .voice-reply { display:block; margin-top:12px; white-space:normal; }
-
-        .chat-voice-controls { flex-shrink:0; margin:0 auto 8px; width:100%; max-width:850px; }
-
-    `;
-
-    document.head.append(voiceStyle);
 
     function voiceButton(label, action) {
 
@@ -3627,6 +3700,8 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
         if (!AZURE_SPEECH_CONFIG.apiKey.trim()) return showToast("Configure a chave do Azure Speech para o teste local.");
 
         if (recognition) recognition.abort();
+
+        if (azureRecognizer) { try { azureRecognizer.close(); } catch {} azureRecognizer = null; }
 
         const generation = voiceGeneration;
 
@@ -3704,19 +3779,131 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
     const autoButtons = [];
 
-    function addVoiceControls(container, input, chat = false) {
+    const welcomeAutoVoiceSwitch = document.getElementById("welcome-auto-voice-switch");
+    const welcomeAutoVoiceState = document.getElementById("welcome-auto-voice-state");
+    const welcomeAutoVoiceIcon = document.querySelector('label[for="welcome-auto-voice-switch"] i');
+    const welcomeMicBtn = document.getElementById("welcome-mic-btn");
 
-        const controls = document.createElement("div");
+    function syncAutoVoiceUI() {
+        if (!autoVoice) stopSpeech();
+        if (welcomeAutoVoiceSwitch) welcomeAutoVoiceSwitch.checked = autoVoice;
+        if (welcomeAutoVoiceState) welcomeAutoVoiceState.textContent = autoVoice ? "Ligada" : "Desligada";
+        if (welcomeAutoVoiceIcon) {
+            welcomeAutoVoiceIcon.classList.toggle("fa-volume-high", autoVoice);
+            welcomeAutoVoiceIcon.classList.toggle("fa-volume-xmark", !autoVoice);
+        }
+        autoButtons.forEach(item => {
+            item.input.checked = autoVoice;
+            item.badge.textContent = autoVoice ? "Ligada" : "Desligada";
+            item.icon.classList.toggle("fa-volume-high", autoVoice);
+            item.icon.classList.toggle("fa-volume-xmark", !autoVoice);
+        });
+    }
 
-        controls.className = "voice-controls" + (chat ? " chat-voice-controls" : "");
+    if (welcomeAutoVoiceSwitch) {
+        welcomeAutoVoiceSwitch.addEventListener("change", () => {
+            autoVoice = welcomeAutoVoiceSwitch.checked;
+            syncAutoVoiceUI();
+        });
+    }
 
-        const mic = voiceButton("🎙 Falar", () => {
+    function setMicButtonState(mic, active, isWelcome) {
+        mic.setAttribute("aria-pressed", String(active));
+        if (isWelcome) {
+            mic.innerHTML = active
+                ? '<i class="fa-solid fa-stop" aria-hidden="true"></i><span>Parar</span>'
+                : '<i class="fa-solid fa-microphone" aria-hidden="true"></i><span>Falar</span>';
+        } else {
+            mic.textContent = active ? "⏹ Parar microfone" : "🎙 Falar";
+        }
+    }
 
-            if (!Recognition) return showToast("Reconhecimento de voz indisponível neste navegador.");
+    function bindMicAction(mic, input, isWelcome = false) {
+        mic.addEventListener("click", () => {
+
+            if (azureRecognizer) {
+
+                const rec = azureRecognizer;
+
+                azureRecognizer = null;
+
+                setMicButtonState(mic, false, isWelcome);
+
+                try { rec.stopContinuousRecognitionAsync(() => rec.close(), () => rec.close()); } catch { try { rec.close(); } catch {} }
+
+                return;
+
+            }
 
             if (recognition) { recognition.stop(); return; }
 
             stopSpeech();
+
+            const sdk = window.SpeechSDK;
+
+            if (sdk && AZURE_SPEECH_CONFIG.apiKey.trim()) {
+
+                try {
+
+                    const speechConfig = sdk.SpeechConfig.fromSubscription(AZURE_SPEECH_CONFIG.apiKey, AZURE_SPEECH_CONFIG.region);
+
+                    speechConfig.speechRecognitionLanguage = "pt-BR";
+
+                    const audioConfig = sdk.AudioConfig.fromDefaultMicrophoneInput();
+
+                    const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
+
+                    azureRecognizer = recognizer;
+
+                    setMicButtonState(mic, true, isWelcome);
+
+                    recognizer.recognizeOnceAsync(result => {
+
+                        if (azureRecognizer === recognizer) azureRecognizer = null;
+
+                        setMicButtonState(mic, false, isWelcome);
+
+                        if (result.reason === sdk.ResultReason.RecognizedSpeech && result.text) {
+
+                            input.value = [input.value.trim(), result.text.trim()].filter(Boolean).join(" ");
+
+                            input.dispatchEvent(new Event("input", { bubbles: true }));
+
+                        } else if (result.reason === sdk.ResultReason.NoMatch) {
+
+                            showToast("Não consegui entender o que foi dito.");
+
+                        }
+
+                        try { recognizer.close(); } catch {}
+
+                    }, error => {
+
+                        if (azureRecognizer === recognizer) azureRecognizer = null;
+
+                        setMicButtonState(mic, false, isWelcome);
+
+                        console.error("Azure Speech STT:", error);
+
+                        showToast("Não foi possível reconhecer a fala pelo Azure Speech.");
+
+                        try { recognizer.close(); } catch {}
+
+                    });
+
+                    return;
+
+                } catch (error) {
+
+                    azureRecognizer = null;
+
+                    console.warn("Fallback para reconhecimento do navegador:", error);
+
+                }
+
+            }
+
+            if (!Recognition) return showToast("Reconhecimento de voz indisponível neste navegador.");
 
             const session = new Recognition();
 
@@ -3744,9 +3931,7 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
                 if (recognition === session) recognition = null;
 
-                mic.textContent = "🎙 Falar";
-
-                mic.setAttribute("aria-pressed", "false");
+                setMicButtonState(mic, false, isWelcome);
 
             };
 
@@ -3756,29 +3941,67 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
             };
 
-            try { session.start(); mic.textContent = "⏹ Parar microfone"; mic.setAttribute("aria-pressed", "true"); }
+            try { session.start(); setMicButtonState(mic, true, isWelcome); }
 
             catch { recognition = null; showToast("Não foi possível iniciar o microfone."); }
 
         });
+    }
 
+    if (welcomeMicBtn) {
+        bindMicAction(welcomeMicBtn, ingredientInput, true);
+    }
+
+    function addVoiceControls(container, input, chat = false) {
+
+        const controls = document.createElement("div");
+
+        controls.className = "voice-controls" + (chat ? " chat-voice-controls" : "");
+
+        const mic = document.createElement("button");
+        mic.type = "button";
+        mic.className = "tool-btn";
+        mic.innerHTML = '<i class="fa-solid fa-microphone" aria-hidden="true"></i><span>Falar</span>';
         mic.setAttribute("aria-pressed", "false");
 
-        const auto = voiceButton("Voz automática: desligada", () => {
+        bindMicAction(mic, input, true);
 
-            autoVoice = !autoVoice;
+        const switchWrap = document.createElement("div");
+        switchWrap.className = "form-check form-switch welcome-auto-voice";
 
-            if (!autoVoice) stopSpeech();
+        const switchInput = document.createElement("input");
+        switchInput.className = "form-check-input";
+        switchInput.type = "checkbox";
+        switchInput.setAttribute("role", "switch");
+        switchInput.id = "chat-auto-voice-switch";
+        switchInput.checked = autoVoice;
 
-            autoButtons.forEach(b => { b.textContent = "Voz automática: " + (autoVoice ? "ligada" : "desligada"); b.setAttribute("aria-pressed", String(autoVoice)); });
+        const switchLabel = document.createElement("label");
+        switchLabel.className = "form-check-label";
+        switchLabel.setAttribute("for", "chat-auto-voice-switch");
 
+        const switchIcon = document.createElement("i");
+        switchIcon.className = "fa-solid " + (autoVoice ? "fa-volume-high" : "fa-volume-xmark");
+        switchIcon.setAttribute("aria-hidden", "true");
+
+        const switchText = document.createElement("span");
+        switchText.textContent = "Voz automática";
+
+        const switchBadge = document.createElement("span");
+        switchBadge.className = "voice-state-badge";
+        switchBadge.textContent = autoVoice ? "Ligada" : "Desligada";
+
+        switchLabel.append(switchIcon, switchText, switchBadge);
+        switchWrap.append(switchInput, switchLabel);
+
+        switchInput.addEventListener("change", () => {
+            autoVoice = switchInput.checked;
+            syncAutoVoiceUI();
         });
 
-        auto.setAttribute("aria-pressed", "false");
+        autoButtons.push({ input: switchInput, badge: switchBadge, icon: switchIcon });
 
-        autoButtons.push(auto);
-
-        controls.append(mic, auto);
+        controls.append(mic, switchWrap);
 
         if (chat) container.before(controls); else container.append(controls);
 
@@ -3790,9 +4013,9 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
         if (recognition) { const session = recognition; recognition = null; session.abort(); }
 
-    }
+        if (azureRecognizer) { const rec = azureRecognizer; azureRecognizer = null; try { rec.close(); } catch {} }
 
-    addVoiceControls(document.querySelector(".welcome-input"), ingredientInput);
+    }
 
     addVoiceControls(document.querySelector(".chat-input-area"), chatInput, true);
 
@@ -3932,29 +4155,12 @@ da PalmirinhIA, com carinho, simplicidade e responsabilidade.
 
 
 
-    const favoritesMenu = voiceButton("♡ Favoritos", openFavorites);
+    const favoritesMenu = document.createElement("button");
+    favoritesMenu.type = "button";
+    favoritesMenu.innerHTML = '<i class="fa-regular fa-heart" aria-hidden="true"></i><span>Favoritos</span>';
+    favoritesMenu.addEventListener("click", openFavorites);
 
     document.querySelector(".sidebar-menu")?.append(favoritesMenu);
-
-    const favoritesStyle = document.createElement("style");
-
-    favoritesStyle.textContent = `
-
-        .favorite-reply { margin: 8px 0 0 6px; }
-
-        .favorite-reply[aria-pressed="true"] { color:#8b3159; background:#f3e0f3; }
-
-        .favorites-dialog { position:fixed; inset:0; margin:auto; width:min(640px,92vw); max-height:85vh; overflow:auto; padding:20px; border:1px solid #e5e4d7; border-radius:20px; background:#fff; color:#111; }
-
-        .favorites-dialog::backdrop { background:rgba(0,0,0,.45); }
-
-        .favorites-dialog article { background:#faf9ee; border-radius:16px; padding:16px; margin-top:12px; overflow-wrap:anywhere; white-space:pre-wrap; }
-
-        .favorites-dialog button { margin:8px 6px 8px 0; }
-
-    `;
-
-    document.head.append(favoritesStyle);
 
 
 
